@@ -66,6 +66,11 @@ function pairsByKeys(t, f)
 	end
 	return iter
 end
+local function is_unselected(name)
+	-- Older dropdowns stored "select" while the defaults used "Select".
+	return name == "" or name == "Select" or name == "select"
+end
+
 --[[
 ----------------------------------------------------------
 Callback on property modification
@@ -82,7 +87,7 @@ function property_onchange( props, property, settings )
 	--[[
 
 	]]	
-	if ( media_name == "Select" ) then
+	if is_unselected(media_name) then
 		--[[
 
 		]]	
@@ -152,7 +157,7 @@ function script_properties()
 	--[[
 		Add a no select
 	]]	
-	obs.obs_property_list_add_string(props_source, "Select", "select")
+	obs.obs_property_list_add_string(props_source, "Select", "Select")
 	--[[
 		An array of reference-incremented sources. Release with source_list_release().
 	]]	
@@ -206,7 +211,7 @@ function script_properties()
 	--[[
 		Add a no select
 	]]	
-	obs.obs_property_list_add_string(scene_list, "Select", "select")
+	obs.obs_property_list_add_string(scene_list, "Select", "Select")
 	--[[
 		The scene name list, ending with NULL. 
 		The list is stored within one contiguous segment of memory, 
@@ -323,7 +328,7 @@ function script_tick(seconds)
 	--[[
 			
 	]]		
-	if media_name == "Select" or scene_name == "Select" then
+	if is_unselected(media_name) or is_unselected(scene_name) then
 		return
 	end
 
@@ -355,8 +360,6 @@ function script_tick(seconds)
 			
 		end
 		
+        obs.obs_source_release(source)
     end
-	
-    obs.obs_source_release(source)
-	
 end
